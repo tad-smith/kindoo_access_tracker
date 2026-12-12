@@ -541,9 +541,9 @@ manager **App Access** page (`features/manager/access/sort.ts`) is a separate su
 touched — it still sorts the `access/` collection by the doc-level `sort_order` / template
 `sheet_order`. Resolved sort (operator-locked 2026-05-30):
 
-- **Type bands unchanged**: auto, then manual, then temp. *(Superseded 2026-12-11: auto and
-  manual now share one calling-order band, temp last — see `docs/spec.md` §8 "Roster sort
-  order".)*
+- **Type bands unchanged**: auto, then manual, then temp. *(Superseded 2026-12-11 by operator
+  decision: auto and manual now share one calling-order band, temp last — see `docs/spec.md` §8
+  "Roster sort order".)*
 - **auto band**: by calling order — `seatCallingOrder(seat.callings)`; a multi-calling seat uses
   the **MIN** order across its callings.
 - **manual band**: by calling order too, but sourced from `seat.reason`, not `seat.callings` —
