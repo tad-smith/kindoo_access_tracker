@@ -405,8 +405,8 @@ describe('<AllSeatsPage />', () => {
 
   // Cross-scope sort regression for the new Phase B
   // `sortGrantRowsAcrossScopes` shape: stake band first, then ward
-  // bands alpha; within each band auto → manual → temp.
-  it('sorts cross-scope grant-rows: stake first, then wards alpha; type-banded inside each scope', () => {
+  // bands alpha; within each scope auto + manual by calling order, then temp.
+  it('sorts cross-scope grant-rows: stake first, then wards alpha; calling order inside each scope', () => {
     mockAll({
       seats: [
         makeSeat({
@@ -452,7 +452,7 @@ describe('<AllSeatsPage />', () => {
     expect(order).toEqual(['st@x.com', 'co-a@x.com', 'co-m@x.com', 'ge@x.com']);
   });
 
-  it('orders the manual band by reason→calling (consistent with the roster comparator)', () => {
+  it('orders manual seats by reason→calling (consistent with the roster comparator)', () => {
     // Within a single ward scope so scope-banding does not dominate.
     // Manual seats carry callings: [] and store the calling in reason.
     // Names are reverse-alpha to the calling order to prove the sort is
