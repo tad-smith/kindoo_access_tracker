@@ -26,7 +26,7 @@ function ts(iso: string): TimestampLike {
 }
 
 describe('sortSeatsWithinScope', () => {
-  it('orders type bands as auto, manual, temp', () => {
+  it('sorts auto + manual together by calling order, temp last', () => {
     const a = makeSeat({
       member_canonical: 'a@x.com',
       member_email: 'a@x.com',
@@ -48,10 +48,11 @@ describe('sortSeatsWithinScope', () => {
       member_email: 'c@x.com',
       member_name: 'C',
       type: 'auto',
-      callings: ['Bishop'],
+      callings: ['Elders Quorum President'],
     });
-    const sorted = sortSeatsWithinScope([a, b, c]);
-    expect(sorted.map((s) => s.member_name)).toEqual(['C', 'B', 'A']);
+    // Manual Bishop outranks auto EQ President: type is not a sort key.
+    const sorted = sortSeatsWithinScope([a, c, b]);
+    expect(sorted.map((s) => s.member_name)).toEqual(['B', 'C', 'A']);
   });
 
   it('within auto, sorts by calling order ascending (not sort_order)', () => {
@@ -198,7 +199,7 @@ describe('sortSeatsWithinScope', () => {
     expect(sorted.map((s) => s.member_name)).toEqual(['Messy Bishop', 'EQ Pres']);
   });
 
-  it('auto + manual each calling-order their own band (auto via callings, manual via reason)', () => {
+  it('interleaves auto + manual by calling order (auto via callings, manual via reason)', () => {
     const autoBishop = makeSeat({
       member_canonical: 'ab@x.com',
       member_email: 'ab@x.com',
@@ -232,8 +233,8 @@ describe('sortSeatsWithinScope', () => {
     const sorted = sortSeatsWithinScope([manualEq, autoEq, manualBishop, autoBishop]);
     expect(sorted.map((s) => s.member_name)).toEqual([
       'Auto Bishop',
-      'Auto EQ',
       'Manual Bishop',
+      'Auto EQ',
       'Manual EQ',
     ]);
   });
@@ -479,7 +480,7 @@ describe('sortSeatsAcrossScopes', () => {
     expect(sorted.map((s) => s.scope)).toEqual(['stake', 'CO']);
   });
 
-  it('within a scope, applies the type-banded calling-order sort (auto via callings, manual via reason)', () => {
+  it('within a scope, interleaves auto + manual by calling order (auto via callings, manual via reason)', () => {
     const stakeAutoLow = makeSeat({
       member_canonical: 'sa@x.com',
       member_email: 'sa@x.com',
@@ -516,8 +517,8 @@ describe('sortSeatsAcrossScopes', () => {
     const sorted = sortSeatsAcrossScopes([coAuto, stakeManual, stakeAutoLow, stakeAutoHigh]);
     expect(sorted.map((s) => `${s.scope}:${s.member_name}`)).toEqual([
       'stake:Stake Auto Pres',
-      'stake:Stake Auto YM',
       'stake:Stake Manual',
+      'stake:Stake Auto YM',
       'CO:CO Auto',
     ]);
   });

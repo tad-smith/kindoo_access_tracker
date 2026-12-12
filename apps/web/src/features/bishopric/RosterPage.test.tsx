@@ -322,7 +322,7 @@ describe('<BishopricRosterPage />', () => {
     expect(screen.getByText(/2 \/ 10 seats used/)).toBeInTheDocument();
   });
 
-  it('sorts seats auto → manual → temp within the ward', () => {
+  it('sorts known callings (auto + manual) before unknown, temp last', () => {
     usePrincipalMock.mockReturnValue(principal(['CO']));
     mockSeats([
       makeSeat({
