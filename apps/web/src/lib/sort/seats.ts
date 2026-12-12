@@ -4,32 +4,26 @@
 //   - features/stake/RosterPage.tsx            (stake-scope sort)
 //   - features/stake/WardRostersPage.tsx       (any-ward sort)
 //
-// Within a single scope the ordering is type-banded:
+// Within a single scope the ordering is two bands:
 //
-//   1. auto    — by CALLING ORDER. Auto seats carry the matched
-//                calling(s) in `seat.callings`; order = MIN across them
-//                via the compiled churchwide `calling → order` table in
-//                @kindoo/shared (`seatCallingOrder`). Lower order first.
-//   2. manual  — by CALLING ORDER too, but manual seats store the
-//                calling in the free-text `seat.reason` (convention:
-//                `seat.callings` stays `[]` — spec §13). So the manual
-//                band matches `seat.reason` against the same table via
-//                `callingSortOrder` (single value, trimmed + case-
-//                insensitive).
-//   3. temp    — by `end_date` descending; soonest-expiring at the
-//                bottom of the band (per the operator brief). Temps
-//                carry a free-text reason, not a roster calling, so
-//                calling order does NOT apply. Missing end_date sorts
-//                to the very bottom (the request lifecycle requires
-//                end_date for add_temp once the rules tightening lands;
-//                a null in transit shouldn't crash the sort).
+//   1. auto + manual, interleaved — by CALLING ORDER from the compiled
+//                churchwide `calling → order` table in @kindoo/shared.
+//                Auto seats carry the matched calling(s) in
+//                `seat.callings` (order = MIN across them, via
+//                `seatCallingOrder`); manual seats store the calling in
+//                the free-text `seat.reason` (convention: `seat.callings`
+//                stays `[]` — spec §13), matched via `callingSortOrder`.
+//                Type is not a key: a manual Bishop sorts with the auto
+//                Bishopric, not below every auto seat.
+//   2. temp    — by `end_date` descending; soonest-expiring at the
+//                bottom of the band. Temps carry a free-text reason, not
+//                a roster calling, so calling order does NOT apply.
+//                Missing end_date sorts to the very bottom.
 //
-// In both the auto and manual bands a row that doesn't match the table
-// ("unknown") sorts to the bottom of its band, ordered by `created_at`
-// ascending (oldest first), then `member_name`. We no longer read the
-// denormalised `seat.sort_order` — sort is derived from the seat's
-// observed callings / reason. (Per `extension/docs/sync-design.md`
-// Stage 1(a).)
+// In the auto + manual band a row that doesn't match the table
+// ("unknown") sorts to the bottom of the band, ordered by `created_at`
+// ascending (oldest first), then `member_name`. We don't read the
+// denormalised `seat.sort_order`.
 //
 // For All Seats (cross-scope), an outer sort runs first: Stake band,
 // then ward bands alpha by ward_code; within each band the same
@@ -39,8 +33,8 @@ import { callingSortOrder, seatCallingOrder, type Seat } from '@kindoo/shared';
 
 const TYPE_BAND: Record<Seat['type'], number> = {
   auto: 0,
-  manual: 1,
-  temp: 2,
+  manual: 0,
+  temp: 1,
 };
 
 function scopePrimaryRank(scope: string): number {
@@ -69,7 +63,7 @@ function createdAtMillis(seat: Seat): number {
 }
 
 /**
- * Resolve a seat's calling order for the auto / manual bands:
+ * Resolve a seat's calling order for the auto + manual band:
  *   - auto:   MIN over `seat.callings` (auto seats record matched callings);
  *   - manual: `seat.reason` (manual seats store the calling there, with
  *             `callings: []` — spec §13);
@@ -83,9 +77,9 @@ function seatBandOrder(seat: Seat): number | null {
 }
 
 /**
- * Comparator for the auto + manual bands. Both order by calling order
- * (resolved per `seatBandOrder` — `callings` for auto, `reason` for
- * manual), then fall through to a shared tiebreak. Order:
+ * Comparator for the shared auto + manual band: calling order (resolved
+ * per `seatBandOrder` — `callings` for auto, `reason` for manual), then
+ * a tiebreak. Order:
  *   1. calling order ascending; unknown (no match) → bottom of the band;
  *   2. `created_at` ascending (oldest first; missing → very bottom);
  *   3. `member_name` alpha.
@@ -125,14 +119,14 @@ function tempCompare(a: Seat, b: Seat): number {
 /** Intra-band comparator dispatch once both seats share a type band. */
 function withinBandCompare(a: Seat, b: Seat): number {
   if (a.type === 'temp') return tempCompare(a, b);
-  // auto + manual share the calling-order comparator (different source
+  // auto + manual share one band and one comparator (different source
   // field, same ordering — see `seatBandOrder`).
   return callingOrderCompare(a, b);
 }
 
 /**
- * Sort one scope's seats: type-banded auto / manual / temp; intra-band
- * sort per the rules above. Pure — caller passes the slice already
+ * Sort one scope's seats: auto + manual interleaved by calling order,
+ * then temp; intra-band sort per the rules above. Pure — caller passes the slice already
  * filtered to a single scope.
  */
 export function sortSeatsWithinScope(seats: readonly Seat[]): Seat[] {
