@@ -117,7 +117,7 @@ describe('standard calling lists', () => {
   });
 
   it('leaves the ward list exactly as it was before branches existed', () => {
-    // 43 entries — the unit band minus the seven branch-only additions.
+    // The unit band minus the seven branch-only additions.
     expect(WARD_CALLINGS).toHaveLength(UNIT_CALLINGS.length - 7);
     expect(WARD_CALLINGS).toEqual(
       expect.arrayContaining([

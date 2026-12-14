@@ -6,8 +6,8 @@
 // time from the seat's callings against this canonical, churchwide
 // ordering table.
 //
-// The table is a fixed 92-entry hierarchy (stake callings 1–42, unit
-// callings 43–92). The array index is the priority — lower index sorts
+// The table is a fixed 95-entry hierarchy (stake callings 1–42, unit
+// callings 43–95). The array index is the priority — lower index sorts
 // first. The ordering is global: the calling hierarchy is churchwide,
 // so there is no per-stake customisation (see Stage 1 open question #3).
 //
@@ -94,7 +94,7 @@ export const STAKE_CALLING_ORDER: readonly string[] = [
 ];
 
 /**
- * Unit-band callings (43–92), in priority order — both kinds of unit,
+ * Unit-band callings (43–95), in priority order — both kinds of unit,
  * each branch calling immediately after its ward counterpart.
  */
 export const UNIT_CALLING_ORDER: readonly string[] = [
@@ -152,6 +152,9 @@ export const UNIT_CALLING_ORDER: readonly string[] = [
   'History Specialist',
   'Email Communication Specialist',
   'Technology Specialist',
+  'Accompanist',
+  'Organist',
+  'Pianist',
 ];
 
 /**

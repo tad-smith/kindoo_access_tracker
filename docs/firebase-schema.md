@@ -770,7 +770,7 @@ The `duplicate_grants[]` field captures both within-site priority losers (inform
 - Auto seats have `callings.length >= 1` and `type='auto'`. Removing the last calling deletes the seat (or promotes a manual/temp duplicate to primary, see Sync's `syncApplyFix` logic).
 - Manual/temp seats have `granted_by_request` set; auto seats do not.
 
-**Sort order:** The denormalized `sort_order` field is **no longer read by the web** (Sync Stage 1a — see `extension/docs/sync-design.md` "Grant-derived seat type" part (a)). Roster / All Seats sort is computed **at render time** from a compiled churchwide `calling → order` table (`packages/shared/src/callingSortOrder.ts`; 92 entries — stake callings 1–42, unit callings 43–92; exact trimmed case-insensitive match, no wildcards). Auto and manual seats share one band ordered by that table; temp seats follow:
+**Sort order:** The denormalized `sort_order` field is **no longer read by the web** (Sync Stage 1a — see `extension/docs/sync-design.md` "Grant-derived seat type" part (a)). Roster / All Seats sort is computed **at render time** from a compiled churchwide `calling → order` table (`packages/shared/src/callingSortOrder.ts`; 95 entries — stake callings 1–42, unit callings 43–95; exact trimmed case-insensitive match, no wildcards). Auto and manual seats share one band ordered by that table; temp seats follow:
 - **Auto seats:** order = **MIN** of the table order across the seat's `callings[]`.
 - **Manual seats:** order = the table order of the free-text `seat.reason` (manual seats carry `callings: []` and store the calling in `reason` — see §6.1/spec). No match ⇒ unknown.
 - **Temp seats:** not calling-ordered — sorted by `end_date` descending (soonest-expiring at the band bottom).

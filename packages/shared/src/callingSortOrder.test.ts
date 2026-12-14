@@ -27,8 +27,8 @@ describe('callingSortOrder', () => {
     expect(callingSortOrder('Bishop')).toBe(42);
   });
 
-  it('maps the final unit calling to the last index (91)', () => {
-    expect(callingSortOrder('Technology Specialist')).toBe(91);
+  it('maps the final unit calling to the last index (94)', () => {
+    expect(callingSortOrder('Pianist')).toBe(94);
   });
 
   it('places the operator-added stake callings in order', () => {
@@ -45,6 +45,9 @@ describe('callingSortOrder', () => {
   it('places the operator-added ward callings in order', () => {
     expect(callingSortOrder('Valiant Activities Leader')).toBe(83);
     expect(callingSortOrder('Building Representative')).toBe(88);
+    expect(callingSortOrder('Technology Specialist')).toBe(91);
+    expect(callingSortOrder('Accompanist')).toBe(92);
+    expect(callingSortOrder('Organist')).toBe(93);
   });
 
   it('orders Bishop ahead of Elders Quorum President ahead of Primary President', () => {
@@ -140,7 +143,7 @@ describe('callingSortOrder', () => {
 
   it('returns null for a calling not in the table', () => {
     expect(callingSortOrder('Sunbeam Teacher')).toBeNull();
-    expect(callingSortOrder('Accompanist')).toBeNull();
+    expect(callingSortOrder('Nursery Leader')).toBeNull();
   });
 
   it('returns null for an empty string', () => {
@@ -212,9 +215,9 @@ describe('seatCallingOrder', () => {
   });
 
   it('ignores unknown callings when at least one matches', () => {
-    // 'Accompanist' is unknown; the matched 'Elders Quorum Secretary'
+    // 'Nursery Leader' is unknown; the matched 'Elders Quorum Secretary'
     // drives the order.
-    expect(seatCallingOrder(['Accompanist', 'Elders Quorum Secretary'])).toBe(
+    expect(seatCallingOrder(['Nursery Leader', 'Elders Quorum Secretary'])).toBe(
       callingSortOrder('Elders Quorum Secretary'),
     );
   });
@@ -228,6 +231,6 @@ describe('seatCallingOrder', () => {
   });
 
   it('returns null when every calling is unknown', () => {
-    expect(seatCallingOrder(['Accompanist', 'Sunbeam Teacher'])).toBeNull();
+    expect(seatCallingOrder(['Nursery Leader', 'Sunbeam Teacher'])).toBeNull();
   });
 });
